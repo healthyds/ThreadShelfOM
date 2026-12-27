@@ -8,6 +8,12 @@ import { InsightsPage } from './pages/InsightsPage';
 import { McpPage } from './pages/McpPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChatPage } from './pages/ChatPage';
+import {
+  OrgMemPage,
+  OrgMemReadPage,
+  type OrgMemReadParams,
+  type OrgMemSearchParams,
+} from './orgmem';
 import { NotFound } from './components/NotFound';
 
 const rootRoute = createRootRoute({
@@ -141,6 +147,33 @@ const chatRoute = createRoute({
   }),
 });
 
+const text = (value: unknown): string | undefined =>
+  typeof value === 'string' ? value : undefined;
+
+const orgMemRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/orgmem',
+  component: OrgMemPage,
+  // The router parses numeric and quoted search values, so a query can arrive as a number.
+  validateSearch: (search: Record<string, unknown>): OrgMemSearchParams => ({
+    q: search.q === undefined ? undefined : String(search.q),
+    scope: text(search.scope),
+    sel: text(search.sel),
+  }),
+});
+
+const orgMemReadRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/orgmem/read',
+  component: OrgMemReadPage,
+  validateSearch: (search: Record<string, unknown>): OrgMemReadParams => ({
+    note: text(search.note) ?? '',
+    q: search.q === undefined ? undefined : String(search.q),
+    scope: text(search.scope),
+    seq: typeof search.seq === 'number' ? search.seq : undefined,
+  }),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   searchRedirectRoute,
@@ -152,6 +185,8 @@ const routeTree = rootRoute.addChildren([
   mcpRoute,
   settingsRoute,
   chatRoute,
+  orgMemRoute,
+  orgMemReadRoute,
 ]);
 
 export const router = createRouter({ routeTree, defaultNotFoundComponent: NotFound });

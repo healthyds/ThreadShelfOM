@@ -5,6 +5,7 @@ import { useGenerationThreadsQuery } from '../queries';
 import { collLabel, compactModel, fmtRelative } from '../utils';
 import { ThemeToggle } from './ThemeToggle';
 import { GenerationRuntimeBadge } from './GenerationRuntimeBadge';
+import { OrgMemNav } from '../orgmem';
 
 type RoutePath = '/search' | '/chat' | '/insights' | '/notes' | '/indexing' | '/mcp' | '/settings';
 
@@ -205,6 +206,7 @@ export function Sidebar({
             <span className="label">{n.label}</span>
           </button>
         ))}
+        <OrgMemNav active={view === 'orgmem'} />
       </nav>
 
       <div className="sb-section">
