@@ -10,11 +10,18 @@ const SESSION_MS = 12 * 60 * 60 * 1000;
 const FAILURE_DELAY_MS = 750;
 const digest = (value: string): Buffer => createHash('sha256').update(value).digest();
 
+export interface Gate {
+  readonly middleware: RequestHandler;
+  readonly signIn: (req: Request, res: Response) => Promise<void>;
+  readonly authenticated: (req: Request) => boolean;
+  readonly required: boolean;
+}
+
 /**
  * One access token per owner and process. The gate covers every API of this server, not only
  * the OrgMem routes: ThreadShelf's folder import can read any path the process can read.
  */
-export const createGate = async (config: OrgMemConfig) => {
+export const createGate = async (config: OrgMemConfig): Promise<Gate> => {
   let expected: Buffer | undefined;
   if (config.accessTokenFile) {
     const info = await stat(config.accessTokenFile).catch(() => undefined);
@@ -84,8 +91,6 @@ export const createGate = async (config: OrgMemConfig) => {
 
   return { middleware, signIn, authenticated, required: Boolean(expected) };
 };
-
-export type Gate = Awaited<ReturnType<typeof createGate>>;
 
 /** Blocks remote images, scripts, frames and connections in every page this server sends. */
 const contentPolicy = (() => {

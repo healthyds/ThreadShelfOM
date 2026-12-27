@@ -37,6 +37,13 @@ react-query cache (`['master-prompts']`). The active prompt is sent as
 message; it is never persisted into a stored thread, so re-reading a chat never
 replays a prompt the user has since changed.
 
+**OrgMem reader (this fork only).** With `ORGMEM_CONFIG` set, the server also
+searches one owner's read-only OrgMem vault through QMD. Code lives in
+`src/orgmem/`, `src/routes/orgmem.ts`, `client/src/orgmem/` and
+`integrations/orgmem/`. Keep edits to upstream files minimal, use fictional data
+only, and never log queries, titles or archived text. Read
+[docs/ORGMEM.md](docs/ORGMEM.md) first.
+
 ## Repository layout
 
 ```

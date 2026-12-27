@@ -40,12 +40,12 @@ reports line 1. The adapter therefore uses a small map, built by `integrations/o
 4. At search time the adapter checks QMD's document hash against the map, verifies the transcript
    again and looks for the query terms in that note's messages.
 
-| Label              | Meaning                                                           |
-| ------------------ | ----------------------------------------------------------------- |
-| Exact message      | One verified message contains every search term                    |
-| Closest message    | The terms are spread over several messages                        |
+| Label              | Meaning                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| Exact message      | One verified message contains every search term                                                |
+| Closest message    | The terms are spread over several messages                                                     |
 | Whole conversation | The conversation is certain, the message is not (for example, a word matched only by its stem) |
-| Note               | A document, artifact or retrieval note, or a source that could not be verified |
+| Note               | A document, artifact or retrieval note, or a source that could not be verified                 |
 
 Search is keyword search and is labelled that way. "More like this" is not offered here because no
 semantic index backs it.
@@ -80,7 +80,12 @@ of another version or owner.
   "map": "/absolute/map-alpha.json",
   "continuations": "/absolute/private/continuations-alpha",
   "accessTokenFile": "/absolute/private/token-alpha",
-  "continuation": { "provider": "stub", "model": "local-qwen-9b", "contextTokens": 8192, "replyTokens": 1024 }
+  "continuation": {
+    "provider": "stub",
+    "model": "local-qwen-9b",
+    "contextTokens": 8192,
+    "replyTokens": 1024
+  }
 }
 ```
 
@@ -100,6 +105,11 @@ accepts loopback addresses only. `backend: "synthetic"` scans a fictional vault 
 - Continuations send no tools to the model and tell it to treat history as quoted material. This
   reduces prompt injection but cannot rule it out.
 - Logs contain error types only, not queries, titles, paths or text.
+
+QMD 2.9.0 cannot search a fully read-only index folder. It always opens a lock file in its `config/qmd`
+folder, and SQLite needs its `-wal` and `-shm` files beside the index. Give a sandbox write access to
+the index folder only, with `runtime`, the vault and the source read-only. Searches did not change
+`index.sqlite` in testing.
 
 Sign-in does not replace operating system isolation. Run a private instance as its own user or in a
 sandbox that can see one owner only.
@@ -149,20 +159,31 @@ Scale test: `integrations/orgmem/setup.sh /tmp/orgmem_scale 10000`, then
 
 ## Maintaining the fork
 
-Changes to upstream files are about 65 lines in 8 files:
+Changes to upstream code are about 65 lines in 8 files, plus short notes in `AGENTS.md` and
+`.env.example`:
 
-| File                                                   | Change                              |
-| ------------------------------------------------------ | ----------------------------------- |
-| `src/server.ts`                                        | Mount the optional router           |
-| `client/src/router.tsx`                                | Two routes                          |
-| `client/src/components/Sidebar.tsx`                    | One navigation entry                |
-| `client/index.html`, `store.ts`, `ThemeToggle.tsx`     | AMOLED in the theme switch          |
-| `client/src/styles/app.scss`                           | Two style imports                   |
-| `scripts/check-repo-hygiene.ts`                        | Allow the QMD lock file             |
+| File                                               | Change                     |
+| -------------------------------------------------- | -------------------------- |
+| `src/server.ts`                                    | Mount the optional router  |
+| `client/src/router.tsx`                            | Two routes                 |
+| `client/src/components/Sidebar.tsx`                | One navigation entry       |
+| `client/index.html`, `store.ts`, `ThemeToggle.tsx` | AMOLED in the theme switch |
+| `client/src/styles/app.scss`                       | Two style imports          |
+| `scripts/check-repo-hygiene.ts`                    | Allow the QMD lock file    |
 
 Everything else is new files in `src/orgmem`, `client/src/orgmem` and `integrations/orgmem`. The code also
 uses upstream's `markdown.ts`, `utils.ts`, icons, search and thread styles, and
 `openAiCompatibleChat`.
+
+Recommendation: keep the fork, but keep it this thin. Upstream's public API cannot do this job: its
+Markdown connector is keyword-only with scan limits, and its import would make a second copy of the
+archive. Upstream moves quickly, so follow its releases rather than `main`. Offer the AMOLED theme and
+a small extension hook (one server router, one route, one navigation entry) upstream. If both are
+accepted, the rest can become a separate package and the fork can end. If an update ever takes more than
+a few hours, stay on the pinned release, because the OrgMem mode does not need new upstream features.
+
+In a rehearsal, all fork commits applied without conflicts to upstream's open port-in-use change
+(pull request 41), which edits the same startup code in `src/server.ts`.
 
 To update, start a new branch from a released upstream tag, never from `main`:
 
