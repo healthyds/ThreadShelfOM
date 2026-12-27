@@ -17,7 +17,7 @@
       try {
         var s = JSON.parse(localStorage.getItem('threadshelf:ui') || '{}');
         var t = s && s.state && s.state.theme;
-        document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t === 'light' || t === 'amoled' ? t : 'dark';
       } catch (e) {
         document.documentElement.dataset.theme = 'dark';
       }

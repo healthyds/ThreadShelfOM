@@ -10,7 +10,14 @@ import type {
   SavedSearch,
 } from './types';
 
-export type Theme = 'dark' | 'light';
+export type Theme = 'dark' | 'amoled' | 'light';
+
+/** The order of the theme button: Dark, AMOLED, Light, then Dark again. */
+export const NEXT_THEME: Readonly<Record<Theme, Theme>> = {
+  dark: 'amoled',
+  amoled: 'light',
+  light: 'dark',
+};
 
 export const savedSearchSignature = (s: Omit<SavedSearch, 'id' | 'savedAt'>): string =>
   [s.q, s.collection, s.mode, s.model ?? '', s.from ?? '', s.to ?? ''].join('\0');
@@ -73,7 +80,7 @@ export const useUIStore = create<UIState>()(
       savePassage: (p) => set((s) => ({ passages: [p, ...s.passages] })),
       removePassage: (id) => set((s) => ({ passages: s.passages.filter((p) => p.id !== id) })),
       theme: 'dark',
-      toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      toggleTheme: () => set((s) => ({ theme: NEXT_THEME[s.theme] ?? 'dark' })),
       setTheme: (theme) => set({ theme }),
 
       activeColl: 'all',
