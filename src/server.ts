@@ -9,8 +9,12 @@ import { dataDir, packagePath } from './paths.js';
 import { startIndexRecovery } from './store.js';
 import { agentSources } from './agent-sources.js';
 import { spaFallback } from './spa-fallback.js';
+import { createOrgMem } from './routes/orgmem.js';
 
 const app = express();
+// Optional OrgMem mode. Its sign-in must precede every other route, including /v1.
+const orgmem = await createOrgMem();
+if (orgmem) app.use(orgmem);
 // Mounted ahead of the app-wide body parser: inference requests carry whole
 // conversations (and base64 images), so /v1 parses JSON with its own limit.
 app.use('/v1', createLocalApiRouter('local'));
@@ -60,7 +64,7 @@ const HOST = process.env.HOST || '127.0.0.1';
 app.listen(PORT, HOST, () => {
   startIndexRecovery();
   for (const source of Object.values(agentSources)) source.monitor();
-  void startLocalApiNetworkListener(PORT);
+  if (!orgmem) void startLocalApiNetworkListener(PORT);
   console.log(`Server: http://localhost:${PORT}`);
   console.log('Data directory:', dataDir());
 });

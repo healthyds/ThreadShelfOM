@@ -25,6 +25,7 @@ const forbiddenExtensions =
 const allowedJson = [
   /^(?:package|package-lock|server|tsconfig|tsconfig\.build|vite\.config)\.json$/i,
   /^client\/(?:package|tsconfig)\.json$/i,
+  /^integrations\/orgmem\/qmd\/package(?:-lock)?\.json$/i,
   /^test\/fixture\.json$/i,
   /^test\/fixtures\/.+\.json$/i,
   /^docs\/mock-data\/.+\.json$/i,
